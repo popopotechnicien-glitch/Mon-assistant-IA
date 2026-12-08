@@ -1,0 +1,10 @@
+{
+  "name": "Mon Assistant Étudiant",
+  "short_name": "Assistant Étudiant",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#17385d",
+  "description": "Assistant de recherche et de préparation universitaire.",
+  "icons": []
+}

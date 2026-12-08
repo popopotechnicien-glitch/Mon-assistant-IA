@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17385d"><link rel="manifest" href="manifest.webmanifest">
+<title>Mon Assistant Étudiant — V3</title>
+<style>
+:root{--navy:#17385d;--blue:#246bd1;--bg:#f3f6fb;--ink:#172235;--muted:#65748a;--line:#dce4ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,Arial,sans-serif}
+header{background:var(--navy);color:white;padding:18px 15px 23px;border-radius:0 0 22px 22px}.wrap{max-width:780px;margin:auto;padding:0 14px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800}.logo{background:white;color:var(--navy);border-radius:12px;padding:9px;font-size:22px}
+header h1{font-size:24px;margin:20px 0 4px}header p{margin:0;color:#d9e7f7;font-size:14px}
+main{padding:18px 0 100px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:15px}.card{text-align:left;min-height:125px;cursor:pointer;color:var(--ink)}
+.card strong{display:block;margin:7px 0 4px}.ico{font-size:25px}.muted{color:var(--muted);font-size:13px}
+h2{font-size:20px;margin:5px 0 14px}h3{font-size:16px;margin:0 0 8px}
+button{border:0;border-radius:10px;padding:11px 13px;background:var(--blue);color:white;font-weight:650;font-size:14px;cursor:pointer}
+button.secondary{background:#eaf0f8;color:var(--navy)}button:disabled{opacity:.5}
+input,textarea,select{width:100%;padding:12px;border:1px solid #cbd6e5;border-radius:10px;font:inherit;background:white;margin:6px 0 13px}
+textarea{min-height:85px}label{font-size:14px;font-weight:650;display:block}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.actions button{flex:1}
+.hidden{display:none!important}.result{white-space:pre-wrap;line-height:1.55;background:#fbfcfe;border:1px solid var(--line);padding:13px;border-radius:11px;margin-top:12px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;justify-content:center;padding:7px 3px calc(7px + env(safe-area-inset-bottom));z-index:5}
+.nav button{background:transparent;color:var(--muted);font-size:11px;padding:8px 5px;flex:1;max-width:145px}.nav button.active{color:var(--blue);background:#edf4ff}
+.notice{background:#fff8e8;border:1px solid #f0dfb5;padding:11px;border-radius:11px;color:#654c18;font-size:13px}
+.linkgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.linkgrid a{display:block;text-decoration:none;background:#edf4ff;color:#164d94;padding:11px;border-radius:10px;font-size:13px;font-weight:650}
+.source{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:white}.source small{color:var(--muted)}
+.tag{display:inline-block;background:#eaf2ff;color:#1e5cae;padding:4px 8px;border-radius:30px;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><div class="wrap"><div class="brand"><div class="logo">🎓</div><div>MON ASSISTANT ÉTUDIANT<div style="font-size:11px;font-weight:500;color:#d9e7f7">Version 3 • Assistant conversationnel</div></div></div>
+<h1>Étudie avec méthode.</h1><p>Prépare, documente et défends tes travaux universitaires.</p></div></header>
+<main class="wrap">
+<section id="home"><h2>Ton espace étudiant</h2><div class="grid">
+<button class="card" data-page="chat"><span class="ico">💬</span><strong>Discuter avec mon assistant</strong><span class="muted">Pose des questions sur tes cours et exposés.</span></button>
+<button class="card" data-page="research"><span class="ico">🔎</span><strong>Recherche approfondie</strong><span class="muted">Livres, articles et sources universitaires.</span></button>
+<button class="card" data-page="expose"><span class="ico">📝</span><strong>Créer un exposé</strong><span class="muted">Construire un plan complet.</span></button>
+<button class="card" data-page="defense"><span class="ico">🎤</span><strong>Préparer ma défense</strong><span class="muted">S'entraîner aux questions.</span></button>
+<button class="card" data-page="pdf"><span class="ico">📚</span><strong>Analyser un PDF</strong><span class="muted">Module d'analyse à connecter.</span></button>
+</div><div class="panel" style="margin-top:13px"><h3>Mes recherches et travaux</h3><div id="saved" class="muted">Aucun travail enregistré.</div></div>
+<div class="notice" style="margin-top:13px">La recherche V2 ouvre des catalogues et moteurs académiques externes. Les résultats doivent être vérifiés sur les pages originales. La connexion automatique à une API de recherche et à l'IA sera ajoutée côté serveur.</div></section>
+
+<section id="chat" class="hidden"><button class="secondary back">← Accueil</button><h2 style="margin-top:15px">Discussion avec mon assistant</h2>
+<div class="notice">Espace de discussion prêt à connecter à une IA. En mode prototype, les réponses ci-dessous sont des démonstrations locales et non des réponses générées par une vraie IA.</div>
+<label for="chatSubject">Matière ou sujet (facultatif)</label><input id="chatSubject" placeholder="Ex. : Électricité, mathématiques, ampèremètre">
+<div id="chatMessages" class="result" style="min-height:180px;max-height:48vh;overflow:auto"><b>Assistant :</b> Bonjour ! Pose-moi une question sur ton cours, ton exposé ou un exercice.
+
+<small>Mode démonstration — connexion IA à installer.</small></div>
+<label for="chatInput">Ta question</label><textarea id="chatInput" placeholder="Écris ta question ici..."></textarea>
+<div class="actions"><button id="sendChat">Envoyer</button><button class="secondary" id="clearChat">Effacer la discussion</button></div>
+<p class="muted">La future version connectée pourra analyser tes PDF et répondre en s'appuyant sur leur contenu. N'envoie pas de données personnelles ou confidentielles.</p></section>
+
+<section id="research" class="hidden"><button class="secondary back">← Accueil</button><h2 style="margin-top:15px">Recherche universitaire approfondie</h2>
+<label for="rq">Sujet à rechercher</label><textarea id="rq" placeholder="Exemple : principe de fonctionnement d'un ampèremètre"></textarea>
+<label for="rtype">Type de sources</label><select id="rtype"><option value="all">Toutes les catégories</option><option value="books">Livres et ouvrages</option><option value="papers">Articles scientifiques</option><option value="universities">Universités et dépôts institutionnels</option><option value="technical">Sites techniques spécialisés</option></select>
+<button id="searchLinks">Préparer mes recherches</button>
+<div id="searchResults" class="hidden">
+<h3 style="margin-top:16px">Ouvrir les sources académiques</h3><div class="linkgrid" id="links"></div>
+<div class="notice" style="margin-top:12px">Ces liens lancent une recherche externe. Mon Assistant Étudiant ne prétend pas avoir lu ou vérifié les résultats tant que la connexion automatisée n'est pas installée.</div>
+<h3 style="margin-top:16px">Enregistrer une référence consultée</h3>
+<label for="author">Auteur / organisme</label><input id="author" placeholder="Ex. : Université de ...">
+<label for="title">Titre du document</label><input id="title" placeholder="Titre exact de l'article ou du livre">
+<label for="year">Année de publication</label><input id="year" inputmode="numeric" placeholder="Ex. : 2024">
+<label for="url">Lien de la source</label><input id="url" type="url" placeholder="https://...">
+<label for="kind">Catégorie</label><select id="kind"><option>Livre</option><option>Article scientifique</option><option>Thèse ou mémoire</option><option>Publication universitaire</option><option>Documentation technique</option><option>Autre</option></select>
+<button id="addSource">Enregistrer cette référence</button><div id="sourceList"></div>
+<div class="actions"><button class="secondary" id="copyBib">Copier la bibliographie</button><button id="saveResearch">Enregistrer ma recherche</button></div></div></section>
+
+<section id="expose" class="hidden"><button class="secondary back">← Accueil</button><h2 style="margin-top:15px">Créer un exposé</h2>
+<label for="topic">Sujet</label><textarea id="topic" placeholder="Ex. : Le fonctionnement de l'ampèremètre"></textarea>
+<label for="level">Niveau</label><select id="level"><option>Licence 1 (L1)</option><option>Licence 2 (L2)</option><option>Licence 3 (L3)</option><option>Master</option><option>Doctorat</option></select>
+<label for="depth">Profondeur</label><select id="depth"><option>Simple et pédagogique</option><option>Approfondi et universitaire</option><option>Très approfondi</option></select>
+<button id="outline">Créer un plan d'exposé</button><div id="outlineResult" class="result hidden"></div>
+<div class="actions hidden" id="outActions"><button class="secondary" id="saveOutline">Enregistrer</button><button id="word">Exporter Word</button><button id="print">Imprimer / PDF</button></div></section>
+
+<section id="defense" class="hidden"><button class="secondary back">← Accueil</button><h2 style="margin-top:15px">Préparer ma défense</h2><label for="defTopic">Sujet de l'exposé</label><input id="defTopic" placeholder="Sujet à défendre"><button id="questions">Générer des questions d'entraînement</button><div id="questionsResult" class="result hidden"></div></section>
+
+<section id="pdf" class="hidden"><button class="secondary back">← Accueil</button><h2 style="margin-top:15px">Analyse de documents PDF</h2><div class="panel"><div style="font-size:32px">📄</div><h3>Analyse PDF — prochaine intégration</h3><p class="muted">Le traitement de fichiers, l'extraction de texte et les réponses fondées sur les pages du document nécessitent un module dédié. Cette V2 ne téléverse pas encore tes PDF.</p></div></section>
+<footer>Mon Assistant Étudiant • V3 • Prototype conversationnel à connecter à une IA.</footer>
+</main>
+<nav class="nav"><button class="active" data-page="home">🏠<br>Accueil</button><button data-page="chat">💬<br>Assistant</button><button data-page="research">🔎<br>Recherche</button><button data-page="expose">📝<br>Exposé</button><button data-page="defense">🎤<br>Défense</button></nav>
+<script>
+const pages=['home','chat','research','expose','defense','pdf'];function show(p){pages.forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==p));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));scrollTo(0,0)}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>show(b.dataset.page));document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('home'));
+let refs=[],lastResearch='',lastOutline='';
+
+const chatBox=document.getElementById('chatMessages');
+function addChat(who,txt){const d=document.createElement('div');d.style.margin='9px 0';const b=document.createElement('b');b.textContent=who+': ';const span=document.createElement('span');span.textContent=txt;d.append(b,span);chatBox.appendChild(d);chatBox.scrollTop=chatBox.scrollHeight;}
+document.getElementById('sendChat').onclick=()=>{const input=document.getElementById('chatInput');const q=input.value.trim();if(!q)return;addChat('Toi',q);input.value='';const subject=document.getElementById('chatSubject').value.trim();addChat('Assistant — démonstration','Je peux t’aider à étudier « '+(subject||'ce sujet')+' ». Pour l’instant, cette version ne possède pas encore de connexion à une IA : elle ne peut donc pas produire une réponse personnalisée fiable. La prochaine étape sera de connecter un service IA via un serveur sécurisé.');};
+document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('sendChat').click();}});
+document.getElementById('clearChat').onclick=()=>{chatBox.innerHTML='<b>Assistant :</b> Discussion effacée. Pose une nouvelle question. <small>Mode démonstration.</small>';};
+
+const enc=s=>encodeURIComponent(s.trim());
+document.getElementById('searchLinks').onclick=()=>{let q=document.getElementById('rq').value.trim();if(!q){alert('Entre un sujet.');return}lastResearch=q;let type=document.getElementById('rtype').value;let items=[
+['Google Scholar','https://scholar.google.com/scholar?q='+enc(q),'all'],
+['Crossref','https://search.crossref.org/?q='+enc(q),'all'],
+['OpenAlex','https://openalex.org/works?search='+enc(q),'all'],
+['DOAJ — revues ouvertes','https://doaj.org/search/articles/'+enc(q),'papers'],
+['CORE — recherche académique','https://core.ac.uk/search?q='+enc(q),'papers'],
+['Google Books','https://books.google.com/books?q='+enc(q),'books'],
+['WorldCat — catalogues','https://search.worldcat.org/search?q='+enc(q),'books'],
+['Dépôts universitaires','https://www.google.com/search?q='+enc(q+' site:edu OR site:ac.* OR site:univ.*'),'universities'],
+['Documentation technique','https://www.google.com/search?q='+enc(q+' documentation technique norme'),'technical']
+];let links=document.getElementById('links');links.innerHTML='';items.filter(x=>type==='all'||x[2]===type||x[2]==='all').forEach(x=>{let a=document.createElement('a');a.href=x[1];a.target='_blank';a.rel='noopener';a.textContent=x[0]+' ↗';links.append(a)});document.getElementById('searchResults').classList.remove('hidden');renderRefs()};
+function renderRefs(){let el=document.getElementById('sourceList');el.innerHTML='';refs.forEach((r,i)=>{let d=document.createElement('div');d.className='source';let b=document.createElement('button');b.className='secondary';b.textContent='Supprimer';b.onclick=()=>{refs.splice(i,1);renderRefs()};let p=document.createElement('div');p.textContent=`${r.author} (${r.year}). ${r.title}. [${r.kind}]. ${r.url}`;let sm=document.createElement('small');sm.textContent='Référence saisie manuellement — à vérifier';d.append(p,sm,b);el.append(d)})}
+document.getElementById('addSource').onclick=()=>{let author=document.getElementById('author').value.trim(),title=document.getElementById('title').value.trim(),url=document.getElementById('url').value.trim();if(!author||!title||!url){alert('Renseigne au minimum l’auteur, le titre et le lien.');return}try{new URL(url)}catch(e){alert('Le lien doit être une adresse URL valide.');return}refs.push({author,title,year:document.getElementById('year').value.trim()||'s.d.',url,kind:document.getElementById('kind').value});renderRefs();['author','title','year','url'].forEach(id=>document.getElementById(id).value='')};
+function bibliography(){return 'Sujet : '+lastResearch+'\n\nBIBLIOGRAPHIE\n'+refs.map((r,i)=>`${i+1}. ${r.author} (${r.year}). ${r.title}. ${r.kind}. ${r.url}`).join('\n')+'\n\nNote : références saisies par l’utilisateur, à contrôler sur les pages originales.'}
+document.getElementById('copyBib').onclick=()=>{navigator.clipboard?.writeText(bibliography()).then(()=>alert('Bibliographie copiée.')).catch(()=>alert(bibliography()))||alert(bibliography())};
+function save(title,content){let a=JSON.parse(localStorage.getItem('mae_v2')||'[]');a.unshift({title,content,date:new Date().toLocaleDateString()});localStorage.setItem('mae_v2',JSON.stringify(a.slice(0,40)));renderSaved();alert('Enregistré sur cet appareil.')};
+document.getElementById('saveResearch').onclick=()=>save('Recherche : '+lastResearch,bibliography());
+function buildPlan(t,l,d){return `PROPOSITION DE PLAN D’EXPOSÉ\nSujet : ${t}\nNiveau : ${l}\nApprofondissement : ${d}\n\nI. INTRODUCTION GÉNÉRALE\n- Présentation du sujet et contexte\n- Problématique et intérêt du sujet\n- Objectifs et annonce du plan\n\nII. DÉFINITIONS ET NOTIONS FONDAMENTALES\n- Définir les termes importants\n- Présenter les concepts nécessaires\n\nIII. DÉVELOPPEMENT\n- Historique et contexte\n- Principes, fonctionnement ou explication détaillée\n- Types, caractéristiques ou classifications\n- Applications et exemples concrets\n- Avantages, limites et précautions\n\nIV. DISCUSSION ET SYNTHÈSE\n- Comparer les informations provenant des sources consultées\n- Signaler les points qui nécessitent une vérification\n\nV. CONCLUSION GÉNÉRALE\n- Résumer les idées essentielles\n- Répondre à la problématique\n- Ouvrir sur une perspective\n\nVI. BIBLIOGRAPHIE\n- Ajouter uniquement les références réellement consultées et vérifiées.\n\nIMPORTANT : ceci est un plan de départ, pas un exposé documenté. Utilise le module Recherche pour trouver et vérifier les sources avant de rédiger le développement.`}
+document.getElementById('outline').onclick=()=>{let t=document.getElementById('topic').value.trim();if(!t){alert('Entre un sujet.');return}lastOutline=buildPlan(t,document.getElementById('level').value,document.getElementById('depth').value);let e=document.getElementById('outlineResult');e.textContent=lastOutline;e.classList.remove('hidden');document.getElementById('outActions').classList.remove('hidden')};
+document.getElementById('saveOutline').onclick=()=>save('Exposé : '+document.getElementById('topic').value,lastOutline);
+function dl(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+document.getElementById('word').onclick=()=>dl('Mon-expose.doc','<html><meta charset="utf-8"><body><pre style="font-family:Arial;white-space:pre-wrap">'+lastOutline.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</pre></body></html>','application/msword');
+document.getElementById('print').onclick=()=>{let w=open('','_blank');if(!w){alert('Autorise les fenêtres contextuelles.');return}w.document.write('<meta charset="utf-8"><pre style="font:14px Arial;white-space:pre-wrap">'+lastOutline.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</pre><script>print()<\/script>');w.document.close()};
+document.getElementById('questions').onclick=()=>{let t=document.getElementById('defTopic').value.trim();if(!t){alert('Saisis un sujet.');return}let qs=[`Comment définissez-vous ${t} ?`,`Quel est le contexte et l’importance de ${t} ?`,`Quels sont les principes essentiels à connaître ?`,`Pouvez-vous donner un exemple concret ?`,`Quelles sont les applications de ce sujet ?`,`Quelles limites ou difficultés peut-on rencontrer ?`,`Quelles sources fiables avez-vous consultées ?`];let e=document.getElementById('questionsResult');e.textContent='QUESTIONS D’ENTRAÎNEMENT\n\n'+qs.map((q,i)=>(i+1)+'. '+q+'\nRéponse : __________________________').join('\n\n');e.classList.remove('hidden')};
+function renderSaved(){let a=JSON.parse(localStorage.getItem('mae_v2')||'[]'),e=document.getElementById('saved');if(!a.length){e.textContent='Aucun travail enregistré.';return}e.innerHTML='';a.forEach(x=>{let d=document.createElement('div');d.className='source';let b=document.createElement('strong');b.textContent=x.title;let sm=document.createElement('small');sm.textContent=' • '+x.date;d.append(b,sm);e.append(d)})}renderSaved();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
